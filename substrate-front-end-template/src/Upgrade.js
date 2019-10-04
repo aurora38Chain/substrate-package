@@ -1,19 +1,21 @@
-import React, { useState } from "react";
-import { Form, Input, Grid } from "semantic-ui-react";
+import React, { useState } from 'react';
+import { Form, Input, Grid } from 'semantic-ui-react';
 
-import TxButton from "./TxButton";
+import { useSubstrate } from './substrate-lib';
+import { TxButton } from './substrate-lib/components';
 
-export default function Upgrade(props) {
-  const { api, accountPair } = props;
-  const [status, setStatus] = useState("");
+export default function Upgrade (props) {
+  const { api } = useSubstrate();
+  const [status, setStatus] = useState('');
   const [proposal, setProposal] = useState({});
+  const { accountPair } = props;
 
   let fileReader;
 
   const bufferToHex = buffer => {
     return Array.from(new Uint8Array(buffer))
-      .map(b => b.toString(16).padStart(2, "0"))
-      .join("");
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
   };
 
   const handleFileRead = e => {
@@ -34,25 +36,27 @@ export default function Upgrade(props) {
       <Form>
         <Form.Field>
           <Input
-            type="file"
-            id="file"
-            label="Wasm File"
-            accept=".wasm"
+            type='file'
+            id='file'
+            label='Wasm File'
+            accept='.wasm'
             onChange={e => handleFileChosen(e.target.files[0])}
           />
         </Form.Field>
         <Form.Field>
           <TxButton
-            api={api}
             accountPair={accountPair}
-            label={"Upgrade"}
-            params={[proposal]}
+            label='Upgrade'
             setStatus={setStatus}
-            tx={api.tx.sudo}
-            sudo={true}
+            type='TRANSACTION'
+            attrs={{
+              params: [proposal],
+              sudo: true,
+              tx: api.tx.sudo
+            }}
           />
-          {status}
         </Form.Field>
+        <div style={{ overflowWrap: 'break-word' }}>{status}</div>
       </Form>
     </Grid.Column>
   );
